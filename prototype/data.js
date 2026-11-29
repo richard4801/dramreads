@@ -1,6 +1,6 @@
 /* Sample data for the prototype. Nothing here talks to a server. */
 const TODAY = new Date('2026-11-29T09:00:00');
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 const ME = { id: 'priya', name: 'Priya Nair', email: 'priya.nair@mailbox.test', ini: 'PN' };
 const EDITOR = { name: 'Claire Hobbs', ini: 'CH' };
 
@@ -117,25 +117,45 @@ const SEED = () => ({
   },
   chapNote: { B: { 10: 'Beat 3 reads as a repeat of chapter 8. Move the confrontation to the end and open with Gia alone in the elevator.' } },
   chapText: {},
+  /* one conversation per outliner; f: 'e' editor, 'o' outliner; r: read by the other side */
   msgs: {
-    g: [
+    priya: [
       { f: 'e', t: 'Welcome back, Priya. Your November rate stays at $2.50 per approved chapter outline.', at: 'Nov 24, 10:12', r: 1 },
       { f: 'o', t: 'Thank you! Quick question: payday is the 25th to 30th, right?', at: 'Nov 24, 10:30', r: 1 },
       { f: 'e', t: 'Yes. November approvals are paid between 25 and 30 December.', at: 'Nov 24, 10:41', r: 1 },
-    ],
-    A: [
       { f: 'e', t: 'I have left two comments on your exposition and rising action. The characters section needs a little more on Valerie.', at: 'Nov 27, 16:02', r: 1 },
       { f: 'o', t: 'On it. I will resubmit characters by Tuesday.', at: 'Nov 28, 09:15', r: 1 },
       { f: 'e', t: 'Perfect. Also attaching the house style sheet for werewolf lore.', at: 'Nov 28, 09:48', r: 0, att: 'werewolf-lore-style.pdf' },
-    ],
-    B: [
-      { f: 'e', t: 'Chapter 10 needs another pass, see my note. Chapters 11 and 12 are in my queue.', at: 'Nov 28, 11:20', r: 0 },
+      { f: 'e', t: 'Chapter 10 of Signed to the Don needs another pass, see my note. Chapters 11 and 12 are in my queue.', at: 'Nov 28, 11:20', r: 0 },
     ],
     tomas: [{ f: 'o', t: 'Is the farmer husband brief still open? I would like to take it.', at: 'Nov 28, 08:00', r: 0 }],
     sofia: [{ f: 'e', t: 'Your Harrow Hall outline is five days late. Can we agree a new date?', at: 'Nov 26, 14:00', r: 1 }],
     dele: [{ f: 'o', t: 'Chapter batch 20 to 24 is in.', at: 'Nov 25, 17:45', r: 1 }],
   },
-  unread: { g: 0, A: 0, B: 1, tomas: 1, sofia: 0, dele: 0 },
+  /* o: what Priya has not read; the rest: what the editor has not read, per outliner */
+  unread: { o: 2, priya: 0, tomas: 1, sofia: 0, dele: 0 },
+  notes: {
+    w: [
+      { id: 'w1', ic: 'flag', t: 'Claire asked for changes to Characters', at: '2h ago', to: '#/w/outline/A' },
+      { id: 'w2', ic: 'comment', t: 'New comment on Rising action', at: 'Yesterday', to: '#/w/outline/A' },
+      { id: 'w3', ic: 'clock', t: 'The Silver Moon Returns is due in 15 days', at: 'Today', to: '#/w/outline/A' },
+      { id: 'w4', ic: 'check', t: 'Title and Blurb were approved', at: 'Nov 27', to: '#/w/outline/A', read: 1 },
+      { id: 'w5', ic: 'brief', t: 'New brief posted: Off the Ice, On Her Side', at: 'Nov 27', to: '#/w/brief/sports', read: 1 },
+      { id: 'w6', ic: 'wallet', t: 'Payday soon: $35.00 pays 25 to 30 December', at: 'Nov 25', to: '#/w/pay', read: 1 },
+      { id: 'w7', ic: 'wallet', t: 'Your rate is now $2.50 per chapter outline', at: 'Nov 24', to: '#/w/pay', read: 1 },
+      { id: 'w8', ic: 'check', t: 'Chapters 1 to 9 of Signed to the Don approved', at: 'Nov 23', to: '#/w/chapters/B', read: 1 },
+      { id: 'w9', ic: 'info', t: 'Reborn the Week Before the Wedding went to another outliner', at: 'Nov 20', to: '#/w/home', read: 1 },
+    ],
+    d: [
+      { id: 'd1', ic: 'users', t: 'Tomás Vega requested My farmer husband is the city\'s richest man', at: 'Nov 28', to: '#/d/briefs?tab=claims' },
+      { id: 'd2', ic: 'list', t: 'Priya Nair submitted chapters 11 and 12', at: 'Nov 28', to: '#/d/review/B?tab=chapters' },
+      { id: 'd3', ic: 'alert', t: 'Winter at Harrow Hall is 5 days late', at: 'Today', to: '#/d/outliner/sofia' },
+      { id: 'd4', ic: 'users', t: 'Hannah Cole requested Off the Ice, On Her Side', at: 'Nov 27', to: '#/d/briefs?tab=claims' },
+      { id: 'd5', ic: 'pen', t: 'Priya Nair submitted Exposition and Rising action', at: 'Nov 27', to: '#/d/review/A' },
+      { id: 'd6', ic: 'comment', t: 'Priya Nair replied on Exposition', at: 'Nov 28', to: '#/d/review/A', read: 1 },
+      { id: 'd7', ic: 'download', t: 'New draft of My Husband Owns the Rain from WordArchitect', at: 'Nov 22', to: '#/d/book/rain', read: 1 },
+    ],
+  },
   paid: {},
   newBook: true, merged: false,
   versions: { rain: [{ id: 'v3', label: 'Current', who: 'Claire Hobbs', at: 'Nov 28, 18:20' }, { id: 'v2', label: 'Before merge', who: 'WordArchitect', at: 'Nov 22, 09:00' }, { id: 'v1', label: 'First draft', who: 'WordArchitect', at: 'Nov 10, 14:00' }] },

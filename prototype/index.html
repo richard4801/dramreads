@@ -11,14 +11,14 @@
 </head>
 <body>
 <main class="start" id="main">
-  <a class="brand" href="index.html" style="padding:0"><img src="../brand/dramreads-mark.svg" alt=""><span class="wordmark">dram<b>reads</b></span></a>
-  <h1 style="font:400 48px/1.1 var(--display);margin-top:40px;max-width:16ch;text-wrap:balance;color:var(--walnut)">The app, before it is built.</h1>
-  <p class="muted" style="margin-top:12px;max-width:56ch">A clickable prototype with sample data. Nothing is sent anywhere. Approve a claim in the desk and the brief unlocks in the workspace.</p>
+  <a class="brand" href="index.html"><img src="../brand/dramreads-mark.svg" alt=""><span class="wordmark">dram<b>reads</b></span></a>
+  <h1 class="start-h">The app, before it is built.</h1>
+  <p class="start-p">A clickable prototype with sample data. Nothing is sent anywhere. Approve a claim in the desk and the brief unlocks in the workspace.</p>
   <div class="doors">
-    <a class="door cover p0" href="app.html#/d/overview"><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Editor desk</h2><p>Briefs, claims, review, library, payroll and team.</p></div><span class="go">Open the desk <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="door cover p6" href="app.html#/w/signin"><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Outliner workspace</h2><p>Sign in, request a brief, write the general outline.</p></div><span class="go">Open the workspace <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="door p0" href="app.html#/d/overview"><i class="art"></i><div class="b3d door-book" aria-hidden="true"><div class="b3d-in"><div class="b3d-front"><div class="cover cv p2"><i class="art"></i><div class="ct">My Husband Owns the Rain</div><div class="by">dramreads</div></div></div><i class="b3d-spine p2"></i><i class="b3d-pages"></i></div><i class="b3d-floor"></i></div><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Editor desk</h2><p>Briefs, claims, review, library, payroll and team.</p></div><span class="go">Open the desk <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="door p6" href="app.html#/w/signin"><i class="art"></i><div class="b3d door-book" aria-hidden="true"><div class="b3d-in"><div class="b3d-front"><div class="cover cv p1"><i class="art"></i><div class="ct">I married the bastard son on purpose</div><div class="by">dramreads</div></div></div><i class="b3d-spine p1"></i><i class="b3d-pages"></i></div><i class="b3d-floor"></i></div><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Outliner workspace</h2><p>Sign in, request a brief, write the general outline.</p></div><span class="go">Open the workspace <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   </div>
-  <h2 class="h2" style="margin-bottom:20px;font-size:20px">Every screen</h2>
+  <h2 class="h2" style="margin-bottom:20px">Every screen</h2>
   <div class="map">
     <section><h3>Outliner workspace</h3>
       <a href="app.html#/w/signin">Sign in <small>email and password</small></a>
@@ -31,7 +31,8 @@
       <a href="app.html#/w/chapters/A">Chapter outlines, locked</a>
       <a href="app.html#/w/chapters/B">Chapter outlines <small>list and batches</small></a>
       <a href="app.html#/w/chapter/B/10">Chapter outline, changes requested</a>
-      <a href="app.html#/w/messages">Messages</a>
+      <a href="app.html#/w/messages">Chat with your editor <small>floating panel</small></a>
+      <a href="app.html#/w/home?notes">Notifications <small>bell popover</small></a>
       <a href="app.html#/w/pay">Pay</a></section>
     <section><h3>Editor desk</h3>
       <a href="app.html#/d/overview">Overview</a>
@@ -46,11 +47,13 @@
       <a href="app.html#/d/library">Library</a>
       <a href="app.html#/d/book/rain">Library book <small>merge banner</small></a>
       <a href="app.html#/d/read/rain/1">Reader and editor</a>
-      <a href="app.html#/d/messages">Messages</a>
+      <a href="app.html#/d/messages">Chat with outliners <small>conversation list</small></a>
+      <a href="app.html#/d/messages/tomas">Chat, one conversation <small>unread</small></a>
+      <a href="app.html#/d/overview?notes">Notifications <small>bell popover</small></a>
       <a href="app.html#/d/payroll">Payroll</a>
       <a href="app.html#/d/team">Team</a></section>
   </div>
-  <p style="margin-top:24px"><button class="linkbtn" id="reset" style="padding:0;text-decoration:underline">Reset demo data</button> <span class="small muted" id="rmsg" role="status"></span></p>
+  <p class="start-reset"><button class="linkbtn inline" id="reset">Reset demo data</button> <span class="small muted" id="rmsg" role="status"></span></p>
 </main>
 <script>document.getElementById('reset').onclick=function(){localStorage.removeItem('dramreads_proto');document.getElementById('rmsg').textContent='Demo data reset.'}</script>
 </body>
