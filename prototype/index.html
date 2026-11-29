@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>dramreads app prototype</title>
+<link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Onest:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body>
+<main class="start" id="main">
+  <a class="brand" href="index.html" style="padding:0"><img src="../brand/dramreads-mark.svg" alt=""><span class="wordmark">dram<b>reads</b></span></a>
+  <h1 style="font:400 48px/1.1 var(--display);margin-top:40px;max-width:16ch;text-wrap:balance;color:var(--walnut)">The app, before it is built.</h1>
+  <p class="muted" style="margin-top:12px;max-width:56ch">A clickable prototype with sample data. Nothing is sent anywhere. Approve a claim in the desk and the brief unlocks in the workspace.</p>
+  <div class="doors">
+    <a class="door cover p0" href="app.html#/d/overview"><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Editor desk</h2><p>Briefs, claims, review, library, payroll and team.</p></div><span class="go">Open the desk <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="door cover p6" href="app.html#/w/signin"><img class="wm" src="../brand/dramreads-mark-mono-light.svg" alt=""><div><h2>Outliner workspace</h2><p>Sign in, request a brief, write the general outline.</p></div><span class="go">Open the workspace <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+  <h2 class="h2" style="margin-bottom:20px;font-size:20px">Every screen</h2>
+  <div class="map">
+    <section><h3>Outliner workspace</h3>
+      <a href="app.html#/w/signin">Sign in <small>email and password</small></a>
+      <a href="app.html#/w/signin?reset">Get a sign-in link <small>first time or forgot</small></a>
+      <a href="app.html#/w/create">Create your password <small>from the email link</small></a>
+      <a href="app.html#/w/home">Home <small>brief carousel, books, pay</small></a>
+      <a href="app.html#/w/brief/bastard">Brief detail, before approval <small>teaser and request</small></a>
+      <a href="app.html#/w/brief/wolf">Brief detail, approved <small>watermarked</small></a>
+      <a href="app.html#/w/outline/A">General outline editor <small>manuscript</small></a>
+      <a href="app.html#/w/chapters/A">Chapter outlines, locked</a>
+      <a href="app.html#/w/chapters/B">Chapter outlines <small>list and batches</small></a>
+      <a href="app.html#/w/chapter/B/10">Chapter outline, changes requested</a>
+      <a href="app.html#/w/messages">Messages</a>
+      <a href="app.html#/w/pay">Pay</a></section>
+    <section><h3>Editor desk</h3>
+      <a href="app.html#/d/overview">Overview</a>
+      <a href="app.html#/d/briefs">Briefs board</a>
+      <a href="app.html#/d/briefs?tab=claims">Claim requests</a>
+      <a href="app.html#/d/brief-new">Create a brief</a>
+      <a href="app.html#/d/review/A">Review, general outline</a>
+      <a href="app.html#/d/review/B?tab=chapters">Review, chapter batch</a>
+      <a href="app.html#/d/send/B">Send to WordArchitect <small>confirmation</small></a>
+      <a href="app.html#/d/outliners">Outliners</a>
+      <a href="app.html#/d/outliner/priya">Outliner profile</a>
+      <a href="app.html#/d/library">Library</a>
+      <a href="app.html#/d/book/rain">Library book <small>merge banner</small></a>
+      <a href="app.html#/d/read/rain/1">Reader and editor</a>
+      <a href="app.html#/d/messages">Messages</a>
+      <a href="app.html#/d/payroll">Payroll</a>
+      <a href="app.html#/d/team">Team</a></section>
+  </div>
+  <p style="margin-top:24px"><button class="linkbtn" id="reset" style="padding:0;text-decoration:underline">Reset demo data</button> <span class="small muted" id="rmsg" role="status"></span></p>
+</main>
+<script>document.getElementById('reset').onclick=function(){localStorage.removeItem('dramreads_proto');document.getElementById('rmsg').textContent='Demo data reset.'}</script>
+</body>
+</html>
