@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="dramreads">
+  <!-- Android icon (dark). -->
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F28E7C"/><stop offset=".55" stop-color="#E86F5C"/><stop offset="1" stop-color="#D65F4C"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#2B1E1C" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="#2B1E1C"/>
+  <g filter="url(#lift)" transform="translate(256 252) scale(0.7) translate(-256 -296)"><g fill="#FDECE6" transform="translate(0 16)"><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z"/><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z" transform="matrix(-1 0 0 1 512 0)"/></g><g fill="url(#page)"><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z"/><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z" transform="matrix(-1 0 0 1 512 0)"/></g><g fill="none" stroke="#F8C2B7" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"><path d="M96 306C102 328 124 338 152 333C194 325 226 331 244 346M100 288C108 306 128 314 152 310C194 302 226 308 244 322"/><path d="M96 306C102 328 124 338 152 333C194 325 226 331 244 346M100 288C108 306 128 314 152 310C194 302 226 308 244 322" transform="matrix(-1 0 0 1 512 0)"/></g><path d="M244 356H268V458L256 442L244 458Z" fill="#FDECE6"/></g>
+</svg>

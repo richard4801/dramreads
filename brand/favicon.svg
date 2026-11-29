@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 104 384 384" role="img" aria-label="dramreads">
+  <!-- Small-size version for browser tabs (16 to 48px): no fine detail, bolder ribbon. -->
+  <g fill="#E86F5C"><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z"/><path fill-rule="evenodd" d="M252 178C212 142 150 128 98 146C80 152 70 168 72 188L84 296C88 334 116 352 152 346C196 338 228 344 252 366ZM112 238C140 208 200 206 228 244C208 282 146 288 112 238Z" transform="matrix(-1 0 0 1 512 0)"/></g><path d="M240 350H272V464L256 446L240 464Z" fill="#2B1E1C"/>
+</svg>

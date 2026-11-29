@@ -78,8 +78,9 @@ input[type="file"]::file-selector-button { border: 0; border-radius: 7px; backgr
 .gate-form h1 { font: 400 30px/1.1 var(--display); }
 .gate-form .err { color: var(--coral-ink); font-weight: 600; min-height: 1.3em; margin: 0; }
 .gate-form .dk-btn { height: 42px; font-size: 14px; }
-.brand { font: 900 20px/1 var(--sans); letter-spacing: -.02em; color: var(--coral); text-decoration: none; }
-.brand i { font-style: normal; color: var(--walnut); } .gate-side .brand i { color: var(--white); }
+.brand { font: 400 22px/1 var(--display); letter-spacing: -.01em; color: var(--walnut); text-decoration: none; display: inline-flex; align-items: center; flex-wrap: wrap; }
+.brand::before { content: ""; width: 1.45em; height: 1.45em; flex: none; margin-right: .3em; background: url(../../brand/dramreads-mark.svg) center / contain no-repeat; }
+.brand i { font-style: normal; color: var(--coral); } .gate-side .brand { color: var(--peach); } .gate-side .brand::before { background-image: url(../../brand/dramreads-mark-reversed.svg); }
 .brand small { display: block; font: 600 18px/1 var(--hand); color: var(--coral-ink); letter-spacing: 0; margin-top: 3px; }
 .gate-side .brand small { color: var(--coral-soft); }
 
