@@ -351,10 +351,37 @@ document.addEventListener("click", e => {
 // ---------- Outliner application ----------
 // Saves to Supabase when assets/config.js has a project; otherwise the page stays a preview.
 const apply = $("#applyForm");
+const drop = $("#aDrop");
+if (drop) {
+  const input = $("#aFile"), empty = drop.querySelector(".drop-empty"), card = drop.querySelector(".drop-file"), acts = $(".drop-actions");
+  const kb = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
+  const show = () => {
+    const f = input.files[0];
+    drop.classList.toggle("has-file", !!f); drop.classList.remove("is-bad");
+    empty.hidden = !!f; card.hidden = !f; acts.hidden = !f;
+    if (!f) return;
+    drop.querySelector(".drop-badge").dataset.ext = f.name.split(".").pop().toUpperCase().slice(0, 4);
+    drop.querySelector(".drop-name").textContent = f.name;
+    drop.querySelector(".drop-size").textContent = `${kb(f.size)} · ready to send`;
+  };
+  input.addEventListener("change", show);
+  let depth = 0; // dragenter/leave fire for every child, so count them
+  drop.addEventListener("dragenter", e => { e.preventDefault(); depth++; drop.classList.add("is-over"); });
+  drop.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; drop.classList.remove("is-over"); } });
+  drop.addEventListener("dragover", e => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+  drop.addEventListener("drop", e => {
+    e.preventDefault(); depth = 0; drop.classList.remove("is-over");
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; show();
+  });
+  $("#aReplace").addEventListener("click", () => input.click());
+  $("#aRemove").addEventListener("click", () => { input.value = ""; show(); input.focus(); });
+  apply.addEventListener("reset", () => setTimeout(show));
+}
 if (apply) apply.addEventListener("submit", async e => {
   e.preventDefault();
   const sent = $("#aSent"), btn = apply.querySelector('[type="submit"]'), v = id => $("#" + id).value.trim();
-  const say = (msg, el) => { sent.hidden = false; sent.textContent = msg; el?.focus(); };
+  const say = (msg, el) => { sent.hidden = false; sent.textContent = msg; el?.focus(); if (el?.id === "aFile") drop?.classList.add("is-bad"); };
   const bad = ["aName", "aEmail", "aLink"].map(id => $("#" + id)).find(el => !el.value.trim() || !el.checkValidity());
   if (bad) return say({ aName: "Add your name or pen name.", aEmail: "Check your email: it needs an @ and a domain.", aLink: "Add the full link to your book, starting with https://." }[bad.id], bad);
   const file = $("#aFile").files[0], ext = file?.name.split(".").pop().toLowerCase();

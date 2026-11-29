@@ -166,7 +166,23 @@
         </fieldset>
         <fieldset class="f full assess"><legend>Your sample</legend>
           <p class="assess-note">One document with your outlines for chapters 1 to 3 of a story of yours, in any of our core genres.</p>
-          <div class="f full"><label for="aFile">Upload your sample <small>PDF or Word (.docx), up to 10 MB</small></label><input id="aFile" type="file" required accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
+          <div class="f full">
+            <label class="drop" id="aDrop" for="aFile">
+              <input id="aFile" type="file" required accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="aDropHint">
+              <span class="drop-empty">
+                <span class="drop-pages" aria-hidden="true"><i></i><i></i><i><b></b><b></b><b></b><b></b></i></span>
+                <span class="drop-title"><span class="on-drag">Drop your sample here</span><span class="on-touch">Choose your sample</span></span>
+                <span class="drop-sub"><span class="on-drag">or <u>choose a file</u> from your device</span><span class="on-touch"><u>Browse files</u> on your phone</span></span>
+                <span class="drop-hint" id="aDropHint">PDF or Word (.docx), up to 10 MB</span>
+              </span>
+              <span class="drop-file" hidden>
+                <span class="drop-badge" aria-hidden="true"></span>
+                <span class="drop-meta"><span class="drop-name"></span><span class="drop-size"></span></span>
+                <span class="drop-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              </span>
+            </label>
+            <div class="drop-actions" hidden><button type="button" class="drop-btn" id="aReplace">Replace file</button><button type="button" class="drop-btn" id="aRemove">Remove</button></div>
+          </div>
         </fieldset>
         <div class="hp" aria-hidden="true"><label for="aWebsite">Leave this empty</label><input id="aWebsite" tabindex="-1" autocomplete="off"></div>
         <div class="f full"><label for="aMsg">Anything else we should know</label><textarea id="aMsg" placeholder="Other books, tropes you love, how many outlines a month you can send"></textarea></div>
