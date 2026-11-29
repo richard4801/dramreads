@@ -129,7 +129,7 @@ function appDetail(el, ctx, a) {
     ${a.prior_ban ? `<p class="warn">${ICON.flag}This email or name matches an outliner you banned before.</p>` : ""}
     <div class="decide" role="group" aria-label="Decision">
       <span class="decide-score">${avg === null ? "Not scored yet" : `<b>${avg}</b> / 25 team score`}</span>
-      <label class="rate-in"><span class="sr">Rate per outline</span><i>$</i><input id="rate" type="number" min="0.5" max="5" step="0.05" value="${a.rate ?? ""}" placeholder="Rate"></label>
+      <label class="rate-in"><span class="sr">Rate per outline</span><i>$</i><input id="rate" type="number" min="0.5" max="20" step="0.05" value="${a.rate ?? ""}" placeholder="Rate"></label>
       <button type="button" class="dk-btn" data-set="accepted">Accept</button>
       <span class="more-acts">
         <button type="button" class="dk-btn ghost sm" data-set="review">Under review</button>
@@ -168,7 +168,7 @@ function appDetail(el, ctx, a) {
     const status = b.dataset.set, change = { status };
     if (status === "accepted") {
       const rate = Number($("#rate", el).value);
-      if (!(rate >= 0.5 && rate <= 5)) { $("#rate", el).focus(); return toast("Set a rate between $0.50 and $5.00 to accept.", true); }
+      if (!(rate >= 0.5 && rate <= 20)) { $("#rate", el).focus(); return toast("Set a rate between $0.50 and $20.00 to accept.", true); }
       change.rate = rate;
     }
     if (status === "banned" && !await confirmBox(`Ban ${a.name}?`, "They're flagged if they apply again, and they lose access to the outliner portal.", "Ban")) return;
