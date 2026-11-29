@@ -357,10 +357,11 @@ if (apply) apply.addEventListener("submit", async e => {
   const say = (msg, el) => { sent.hidden = false; sent.textContent = msg; el?.focus(); };
   const bad = ["aName", "aEmail", "aLink"].map(id => $("#" + id)).find(el => !el.value.trim() || !el.checkValidity());
   if (bad) return say({ aName: "Add your name or pen name.", aEmail: "Check your email: it needs an @ and a domain.", aLink: "Add the full link to your book, starting with https://." }[bad.id], bad);
-  const parts = [...apply.querySelectorAll("[data-part]")], file = $("#aFile").files[0];
-  const empty = parts.find(t => !t.value.trim());
-  if (!file && empty) return say(`Add your ${empty.labels[0].textContent.toLowerCase()}, or attach your assessment as one document.`, empty);
-  if (file && file.size > 10485760) return say("That document is over 10 MB. Attach a smaller file or paste the parts instead.", $("#aFile"));
+  const file = $("#aFile").files[0], ext = file?.name.split(".").pop().toLowerCase();
+  const TYPES = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+  if (!file) return say("Upload your sample: one PDF or Word document with your chapter 1 to 3 outlines.", $("#aFile"));
+  if (!TYPES[ext]) return say("Your sample needs to be a PDF or a Word (.docx) file.", $("#aFile"));
+  if (file.size > 10485760) return say("That document is over 10 MB. Upload a smaller file.", $("#aFile"));
   if (!$("#aHuman").checked) return say("Tick the human-written declaration to apply.", $("#aHuman"));
   if (v("aWebsite")) return say("Thanks. Your application is in."); // honeypot: bots fill hidden fields
 
@@ -369,22 +370,17 @@ if (apply) apply.addEventListener("submit", async e => {
   const db = window.supabase.createClient(cfg.url, cfg.anonKey);
   btn.disabled = true; say("Sending your application…");
   try {
-    let file_path = null;
-    if (file) {
-      file_path = `${crypto.randomUUID()}/${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
-      const up = await db.storage.from("assessments").upload(file_path, file, { contentType: file.type || "application/octet-stream" });
-      if (up.error) throw up.error;
-    }
-    const text = id => v(id) || null;
+    const file_path = `${crypto.randomUUID()}/${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
+    const up = await db.storage.from("assessments").upload(file_path, file, { contentType: TYPES[ext] });
+    if (up.error) throw up.error;
     const { error } = await db.from("applications").insert({
       name: v("aName"), email: v("aEmail"), book_link: v("aLink"),
       genres: [...apply.querySelectorAll(".checks input:checked")].map(c => c.parentElement.textContent.trim()),
-      message: text("aMsg"), blurb: text("aBlurb"), story_outline: text("aOutline"), characters: text("aChars"),
-      chapter_1: text("aCh1"), chapter_2: text("aCh2"), chapter_3: text("aCh3"), file_path, human_declared: true
+      message: v("aMsg") || null, file_path, human_declared: true
     });
     if (error) throw error;
     apply.reset();
-    say("Your application is in. Our editors read every assessment and reply by email.");
+    say("Your application is in. Our editors read every sample and reply by email.");
   } catch (err) {
     console.error(err);
     say("Your application didn't send. Check your connection and try again; nothing you typed was lost.");
