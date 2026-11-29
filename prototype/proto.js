@@ -1,9 +1,16 @@
 /* Core: state, helpers, router, shell, sheets. Screens live in w.js (workspace) and d.js (desk); chat and notifications in chat.js. */
 const KEY = 'dramreads_proto';
 let S = (() => { try { const s = JSON.parse(localStorage[KEY]); if (s.v === SEED_VERSION) return s; } catch (e) { /* fresh */ } return SEED(); })();
-Object.assign(BOOKS, S.books || {});
+/* outliners invited during the session live in S.extraOut; S.people holds onboarding stage and agreed rate */
+const SEED_OUT = OUTLINERS.length;
+function syncOut() {
+  OUTLINERS.length = SEED_OUT; (S.extraOut || []).forEach(o => OUTLINERS.push(o));
+  OUTLINERS.forEach(o => { const p = S.people[o.id]; if (p && p.rate != null) o.rate = p.rate; });
+}
+const setMe = () => { syncOut(); ME = OUT(S.me) || OUT('priya'); };
+setMe();
 const persist = () => { try { localStorage[KEY] = JSON.stringify(S); } catch (e) { /* quota: an uploaded cover can be large, keep running */ } };
-const resetDemo = () => { localStorage.removeItem(KEY); S = SEED(); persist(); };
+const resetDemo = () => { localStorage.removeItem(KEY); S = SEED(); setMe(); persist(); };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +45,6 @@ const book3d = (b, cls = '') => `<div class="b3d ${cls}" aria-hidden="true"><div
 const daysLeft = iso => Math.ceil((new Date(iso + 'T12:00:00') - TODAY) / 864e5);
 const dateLabel = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const countdown = iso => { const d = daysLeft(iso); return `<span class="left-days ${d <= 7 ? 'soon' : ''}">${d} days left</span>`; };
-const wl = () => S.briefs.find(b => b.id === 'wolf');
 /* figures count up from zero on arrival; the static text is already the final value */
 const fig = (n, fmt = '') => `<span data-count="${n}" data-fmt="${fmt}">${fmt === 'money' ? money(n) : n}</span>`;
 function countUp() {
@@ -95,30 +101,33 @@ function touch() {
 
 /* ---------- shell ---------- */
 const NAV = {
-  w: [['home', 'Home', 'home'], ['brief/wolf', 'Your brief', 'brief', 'brief'], ['outline/A', 'General outline', 'pen', 'outline'], ['chapters/B', 'Chapter outlines', 'list', 'chapters'], ['pay', 'Pay', 'wallet']],
-  d: [['overview', 'Overview', 'home'], ['briefs', 'Briefs', 'brief'], ['review/A', 'Review', 'check', 'review'], ['outliners', 'Outliners', 'users'], ['library', 'Library', 'book'], ['payroll', 'Payroll', 'wallet'], ['team', 'Team', 'shield']],
+  w: [['home', 'Home', 'home'], ['briefs', 'Briefs', 'brief'], ['books', 'My books', 'book'], ['pay', 'Pay', 'wallet'], ['contracts', 'Contracts', 'pen'], ['guide', 'Guidelines', 'shield']],
+  d: [['overview', 'Overview', 'home'], ['applications', 'Applications', 'download'], ['requests', 'Requests', 'users'], ['review', 'Review', 'check'], ['books', 'Books', 'book'], ['briefs', 'Briefs', 'brief'], ['outliners', 'Outliners', 'pen'], ['library', 'Library', 'grid'], ['payroll', 'Payroll', 'wallet'], ['team', 'Team', 'shield']],
 };
-/* phone tabs: chat left the bar for the floating button, so the outliner gets their brief and the desk gets the library */
+/* phone tabs. The outliner's centre tab jumps to the single next action; guidelines sit on home and beside both editors */
 const TABS = {
-  w: [['home', 'Home', 'home'], ['brief/wolf', 'Brief', 'brief', 'brief'], ['outline/A', 'Write', 'pen', 'outline', 1], ['chapters/B', 'Chapters', 'list', 'chapters'], ['pay', 'Pay', 'wallet']],
-  d: [['overview', 'Overview', 'home'], ['briefs', 'Briefs', 'brief'], ['review/A', 'Review', 'check', 'review', 1], ['library', 'Library', 'book'], ['more', 'More', 'dots']],
+  w: [['home', 'Home', 'home'], ['briefs', 'Briefs', 'brief'], ['continue', 'Continue', 'arrow', 'continue', 1], ['books', 'My books', 'book'], ['pay', 'Pay', 'wallet']],
+  d: [['overview', 'Overview', 'home'], ['requests', 'Requests', 'users'], ['review', 'Review', 'check', 'review', 1], ['books', 'Books', 'book'], ['more', 'More', 'dots']],
 };
-const badge = (r, key) => r === 'd' && key === 'briefs' && S.reqs.length ? `<span class="count" aria-label="${S.reqs.length} claim requests">${S.reqs.length}</span>` : '';
+const MORE = [['applications', 'Applications', 'download'], ['briefs', 'Briefs', 'brief'], ['outliners', 'Outliners', 'pen'], ['library', 'Library', 'grid'], ['payroll', 'Payroll', 'wallet'], ['team', 'Team', 'shield']];
+const badge = (r, key) => { const n = r !== 'd' ? (key === 'contracts' ? pendingDocs(S.me).length : 0) : key === 'requests' ? pendingReqs().length : key === 'review' ? queue().length : key === 'applications' ? S.apps.filter(a => a.st === 'new').length : 0; return n ? `<span class="count" aria-label="${n} waiting">${n}</span>` : ''; };
+const contHref = () => pendingDocs(S.me).length ? '#/w/contracts' : nextAction()?.n.href || (contracted(S.me) ? '#/w/briefs' : '#/w/books');
 
 function shell(r, o) {
   const who = r === 'w' ? ME : { name: EDITOR.name, ini: EDITOR.ini };
-  const nav = NAV[r].map(([to, l, i, key]) => `<a href="#/${r}/${to}" data-l="${l}" ${o.nav === (key || to.split('/')[0]) ? 'aria-current="page"' : ''}>${ic(i)}<span class="l">${l}</span>${badge(r, to)}</a>`).join('');
+  const href = to => to === 'continue' ? contHref() : `#/${r}/${to}`;
+  const nav = NAV[r].map(([to, l, i, key]) => `<a href="${href(to)}" data-l="${l}" ${o.nav === (key || to.split('/')[0]) ? 'aria-current="page"' : ''}>${ic(i)}<span class="l">${l}</span>${badge(r, to)}</a>`).join('');
   const tabs = TABS[r].map(([to, l, i, key, mid]) => {
     const cur = o.nav === (key || to.split('/')[0]) ? 'aria-current="page"' : '';
     const inner = mid ? `<span class="orb">${ic(i)}</span><span class="l">${l}</span>` : `<span class="tic">${ic(i)}</span><span>${l}</span>`;
-    return to === 'more' ? `<a href="#/d/more" data-act="more" ${['outliners', 'payroll', 'team'].includes(o.nav) ? 'aria-current="page"' : ''}>${inner}</a>` : `<a href="#/${r}/${to}" class="${mid ? 'mid' : ''}" ${cur}>${inner}</a>`;
+    return to === 'more' ? `<a href="#/d/more" data-act="more" ${MORE.some(m => m[0] === o.nav) ? 'aria-current="page"' : ''}>${inner}</a>` : `<a href="${href(to)}" class="${mid ? 'mid' : ''}" ${cur}>${inner}${mid ? '' : badge(r, to)}</a>`;
   }).join('');
   return `<a class="skip" href="#main" data-act="skip">Skip to content</a>
   <div class="app" data-role="${r}">
     <aside class="rail"><a class="brand" href="#/${r}/${r === 'w' ? 'home' : 'overview'}" aria-label="dramreads home"><img src="${MARK_REV}" alt=""><span class="wordmark">dram<b>reads</b></span></a>
       <div class="who">${r === 'w' ? 'Outliner workspace' : 'Editor desk'}</div>
       <nav class="nav" aria-label="Main">${nav}</nav>
-      <div class="rail-foot"><div class="me">${avatar({ ini: who.ini, c: 'me' })}<div class="me-t"><div class="me-n">${who.name}</div><div class="me-r">${r === 'w' ? 'Outliner' : S.role === 'owner' ? 'Owner' : 'Editor'}</div></div></div>
+      <div class="rail-foot"><div class="me">${avatar({ ini: who.ini, c: 'me' })}<div class="me-t"><div class="me-n">${who.name}</div><div class="me-r">${r === 'w' ? esc(standing(S.me)) : S.role === 'owner' ? 'Owner' : 'Editor'}</div></div></div>
         <div class="me-links"><a href="#/${r === 'w' ? 'd/overview' : 'w/home'}" data-l="${r === 'w' ? 'Editor desk' : 'Outliner workspace'}">${ic('swap', 'sm')}<span class="l">${r === 'w' ? 'Editor desk' : 'Outliner view'}</span></a>
         <a href="#/${r === 'w' ? 'w/signin' : 'start'}" data-l="Sign out">${ic('out', 'sm')}<span class="l">Sign out</span></a></div></div></aside>
     <div class="main">
@@ -129,7 +138,7 @@ function shell(r, o) {
   </div>`;
 }
 A.skip = () => $('#main').focus();
-A.more = () => sheet(`<h2>More</h2><div class="rows" style="margin-top:12px">${[['outliners', 'Outliners', 'users'], ['payroll', 'Payroll', 'wallet'], ['team', 'Team', 'shield']].map(([t, l, i]) => `<a class="row" href="#/d/${t}" data-act="go" data-to="#/d/${t}">${ic(i)}<div class="rmain rt">${l}</div>${ic('right', 'sm')}</a>`).join('')}</div>`);
+A.more = () => sheet(`<h2>More</h2><div class="rows" style="margin-top:12px">${MORE.map(([t, l, i]) => `<a class="row" href="#/d/${t}" data-act="go" data-to="#/d/${t}">${ic(i)}<div class="rmain rt">${l}</div>${ic('right', 'sm')}</a>`).join('')}</div>`);
 
 /* ---------- router ---------- */
 const R = {};
@@ -141,7 +150,7 @@ function render() {
   const key = parts.slice(0, 2).join('/');
   const fn = R[key] || R[parts[0]];
   const app = $('#app');
-  if (!fn) { chrome(null); app.innerHTML = `<div class="page"><div class="empty"><img src="${MARK}" alt=""><div class="title-d">That page is not here</div><p>The link may be old. <a href="#/start">Back to the start page</a>.</p></div></div>`; return; }
+  if (!fn) { const r = ['w', 'd'].includes(parts[0]) ? parts[0] : ''; if (!r) { chrome(null); app.innerHTML = `<div class="page">${notFound('That page is not here', 'The link may be old or mistyped.', '#/start', 'Back to the start page')}</div>`; app.dataset.route = path; return; } app.innerHTML = shell(r, { nav: '', crumb: 'Not found', body: notFound('That page is not here', 'The link may be old or mistyped.', r === 'w' ? '#/w/home' : '#/d/overview', 'Go to home') }); app.dataset.route = path; chrome(r); return; }
   const prev = app.dataset.route, same = prev === path;
   const y = scrollY;
   const q = new URLSearchParams(query || '');
@@ -157,7 +166,11 @@ function render() {
   if (!same) countUp();
 }
 addEventListener('hashchange', () => { if (!/#main$/.test(location.hash)) { closeSheet(); render(); } });
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = JSON.parse(e.newValue); } catch (x) { return; } if (!document.activeElement?.isContentEditable && !document.activeElement?.closest?.('#ov')) render(); else paintChrome(); } });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = JSON.parse(e.newValue); setMe(); } catch (x) { return; } if (!document.activeElement?.isContentEditable && !document.activeElement?.closest?.('#ov')) render(); else paintChrome(); } });
 const rerender = () => { persist(); render(); };
+
+/* not-found, used for unknown pages, books and chapters */
+const notFound = (t, p, to, l) => `<div class="empty nf"><img src="${MARK}" alt=""><div class="title-d">${esc(t)}</div><p>${esc(p)}</p><a class="btn primary" style="margin-top:20px" href="${to}">${esc(l)}</a></div>`;
+const nf = (r, t, p, to, l) => ({ nav: '', crumb: 'Not found', body: notFound(t, p, to, l) });
 
 R.start = () => { location.replace('index.html'); return { raw: '' }; };
