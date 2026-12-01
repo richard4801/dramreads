@@ -122,14 +122,23 @@ h1{font:400 clamp(26px,7vw,40px)/1.08 var(--display);color:var(--gold);margin:12
 
 /* signup + end */
 .box{padding:26px 22px;margin:48px 0}
-.box h3{font:400 24px/1.2 var(--display);margin:0 0 8px;color:var(--gold)}
-.box p{color:var(--muted);margin:0 0 16px;line-height:1.55}
-.box input[type=email]{width:100%;font:400 16px var(--ui);padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,17,24,.35);color:var(--text);margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
-[data-theme=light] .box input[type=email]{background:rgba(255,255,255,.7)}
-.box input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(224,186,104,.15)}
-.box label{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:12px;cursor:pointer}
-.box label input{margin-top:1px;width:18px;height:18px;flex:none;accent-color:var(--red)}
-.box .cta{margin:6px 0 4px;padding:15px}
+.signup{width:min(440px,calc(100% - 32px));padding:30px 24px 18px;border:0;color:var(--text);background:var(--glass-2);overflow:visible}
+.signup::backdrop{background:rgba(5,9,14,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+[data-theme=light] .signup::backdrop{background:rgba(60,45,30,.25)}
+.signup[open]{animation:pop .45s var(--ease)}
+.signup[open]::backdrop{animation:fade .45s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+.signup .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:15px}
+.signup .x:hover{background:rgba(156,195,221,.1);color:var(--text)}
+.signup h3,.box h3{font:400 24px/1.2 var(--display);margin:0 0 8px;color:var(--gold)}
+.signup p,.box p{color:var(--muted);margin:0 0 16px;line-height:1.55}
+.signup input[type=email],.box input[type=email]{width:100%;font:400 16px var(--ui);padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,17,24,.35);color:var(--text);margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
+[data-theme=light] .signup input[type=email],[data-theme=light] .box input[type=email]{background:rgba(255,255,255,.7)}
+.signup input[type=email]:focus,.box input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(224,186,104,.15)}
+.signup label,.box label{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:12px;cursor:pointer}
+.signup label input,.box label input{margin-top:1px;width:18px;height:18px;flex:none;accent-color:var(--red)}
+.signup .cta,.box .cta{margin:6px 0 4px;padding:15px}
 .skip{display:block;width:100%;background:none;border:0;color:var(--muted);padding:12px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .err{color:var(--red-2);font-size:13px;margin:-6px 0 10px;display:none}
 .end{text-align:center;position:relative;overflow:hidden}
@@ -154,7 +163,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:40px 0 calc(6
 
 @media (max-width:360px){.brand .wm{font-size:17px}.brand .sig{font-size:20px}.jump{left:calc(50% - 30px)}} /* keep the chip clear of the mode button on narrow phones */
 @media (min-width:720px){.b3d{--w:200px}.hero{padding-top:44px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.b3d-in,.jump.on::after,.pattern{animation:none}.jump,.cta,.b3d-in{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.b3d-in,.jump.on::after,.pattern,.signup[open],.signup[open]::backdrop{animation:none}.jump,.cta,.b3d-in{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.topbar,.jump{background:var(--glass-2)}}
 </style>
 </head>
@@ -305,8 +314,10 @@ Turns out I was wrong.
 Now I had to go home and marry a stranger.
 </script>
 
-  <section class="box glass" id="signup">
-    <h3>Don't lose Sera's story</h3>
+  <i id="signupMark" aria-hidden="true"></i>
+  <dialog class="signup glass" id="signup" aria-labelledby="signupTitle">
+    <button class="x" id="signupX" type="button" aria-label="Close">✕</button>
+    <h3 id="signupTitle">Don't lose Sera's story</h3>
     <p>Get Jenne's next werewolf romance the day it drops, plus reader-only extras.</p>
     <form id="signupForm" novalidate>
       <input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">
@@ -316,7 +327,7 @@ Now I had to go home and marry a stranger.
       <button class="cta" type="submit">Keep me posted</button>
     </form>
     <button class="skip" id="skip" type="button">No thanks, keep reading</button>
-  </section>
+  </dialog>
 
 <script type="text/plain" class="ch" data-n="3" data-title="Homecoming">
 The Valdris palace looked exactly the same.
@@ -828,14 +839,26 @@ if (PIXEL_ID) {
   fbq('init', PIXEL_ID); fbq('track', 'PageView');
 }
 
-// Email signup box.
+// Email signup popup: opens once, when the reader reaches the end of Chapter 2 (a natural pause, never mid-scene).
 const box = document.getElementById('signup');
+let answered = false;
+try { answered = !!localStorage.getItem('signupDone'); } catch (e) {}
 function hideBox(msg) {
+  answered = true;
   try { localStorage.setItem('signupDone', '1'); } catch (e) {}
-  if (!msg) return box.remove();
+  if (!msg) return box.close();
   box.innerHTML = '<h3>' + msg + '</h3><p>Now, back to Sera…</p>';
+  setTimeout(() => box.close(), 1600);
 }
-try { if (localStorage.getItem('signupDone')) box.remove(); } catch (e) {}
+box.addEventListener('close', () => { if (!answered) hideBox(); }); // Escape counts as "no thanks"
+document.getElementById('signupX').onclick = () => hideBox();
+if (!answered && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => {
+    // only when scrolling down into it, so a reader jumping back up past it isn't interrupted
+    if (es.some(x => x.isIntersecting && x.boundingClientRect.top > 0) && !answered && !box.open) { io.disconnect(); box.showModal(); }
+  }, { rootMargin: '0px 0px -35% 0px' });
+  io.observe(document.getElementById('signupMark'));
+}
 document.getElementById('skip').onclick = () => hideBox();
 document.getElementById('signupForm').onsubmit = async e => {
   e.preventDefault();
