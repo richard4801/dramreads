@@ -786,12 +786,12 @@ He started walking toward the door.
 <script>
 // ---- Fill these in once the accounts exist ----
 const PIXEL_ID = '';          // Meta Pixel ID from Events Manager
-const MAILERLITE_ACTION = ''; // MailerLite embedded form "action" URL
 // -----------------------------------------------
 const BOOK_ID = '31001286107';
 const SHARE_URL = document.getElementById('goBtn').href;
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.read.goodnovel';
 const isAndroid = /Android/i.test(navigator.userAgent);
+const track = (...a) => window.drTrack && window.drTrack(...a); // /read/track.js: anonymous reading events for Studio
 
 // Render chapters from the plain-text blocks above.
 document.querySelectorAll('script.ch').forEach(s => {
@@ -844,6 +844,7 @@ const box = document.getElementById('signup');
 let answered = false;
 try { answered = !!localStorage.getItem('signupDone'); } catch (e) {}
 function hideBox(msg) {
+  if (!msg) track('signup_dismissed');
   answered = true;
   try { localStorage.setItem('signupDone', '1'); } catch (e) {}
   if (!msg) return box.close();
@@ -855,7 +856,7 @@ document.getElementById('signupX').onclick = () => hideBox();
 if (!answered && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => {
     // only when scrolling down into it, so a reader jumping back up past it isn't interrupted
-    if (es.some(x => x.isIntersecting && x.boundingClientRect.top > 0) && !answered && !box.open) { io.disconnect(); box.showModal(); }
+    if (es.some(x => x.isIntersecting && x.boundingClientRect.top > 0) && !answered && !box.open) { io.disconnect(); box.showModal(); track('signup_shown'); }
   }, { rootMargin: '0px 0px -35% 0px' });
   io.observe(document.getElementById('signupMark'));
 }
@@ -865,15 +866,15 @@ document.getElementById('signupForm').onsubmit = async e => {
   const email = document.getElementById('email').value.trim();
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const okConsent = document.getElementById('consent').checked;
+  document.getElementById('emailErr').textContent = 'Enter a valid email address.';
   document.getElementById('emailErr').style.display = okEmail ? 'none' : 'block';
   document.getElementById('consentErr').style.display = okConsent ? 'none' : 'block';
   if (!okEmail || !okConsent) return;
-  if (MAILERLITE_ACTION) {
-    const fd = new FormData(); fd.append('fields[email]', email); fd.append('ml-submit', '1');
-    try { await fetch(MAILERLITE_ACTION, { method: 'POST', body: fd, mode: 'no-cors' }); } catch (err) {}
-  } else {
-    console.warn('MAILERLITE_ACTION not set; email not saved');
-  }
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  const saved = window.drJoin ? await window.drJoin(email) : false; // saves email, consent, page, campaign and ad in Supabase
+  btn.disabled = false;
+  if (!saved) { const er = document.getElementById('emailErr'); er.textContent = "Couldn't save that. Try again."; er.style.display = 'block'; return; }
   fbq('track', 'Lead');
   hideBox("You're on the list.");
 };
@@ -900,6 +901,7 @@ async function copy(text) {
 document.getElementById('goBtn').onclick = async e => {
   e.preventDefault();
   fbq('trackCustom', 'ContinueToGoodNovel');
+  track('goodnovel_tap');
   const target = isAndroid && await copy(gnNote()) ? PLAY_URL : SHARE_URL;
   setTimeout(() => { location.href = target; }, 300); // let the Pixel event send first
 };
@@ -916,5 +918,6 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>
+<script src="/read/track.js" data-page="barbarian" defer></script>
 </body>
 </html>
